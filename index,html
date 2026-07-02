@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillCraft // Task Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Archivo+Black&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #0E1B2E;
+    --grid-line: rgba(150, 195, 220, 0.07);
+    --panel: #142A44;
+    --panel-2: #10233A;
+    --edge: #24405E;
+    --edge-soft: #1B3350;
+    --paper: #ECE4CE;
+    --ink: #EAF1F7;
+    --muted: #7C93AC;
+    --amber: #F2A65A;
+    --cyan: #6FCFE0;
+    --green: #6FCF97;
+    --red: #EB6A63;
+    --violet: #A78BFA;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    background:
+      repeating-linear-gradient(0deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 28px),
+      radial-gradient(circle at 85% -10%, rgba(167,139,250,0.10), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    padding:28px 16px 60px;
+  }
+
+  .shell{
+    max-width:920px;
+    margin:0 auto;
+  }
+
+  /* ---------- Header ---------- */
+  .titleblock{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+    padding-bottom:16px;
+    border-bottom:1px dashed var(--edge);
+  }
+  .titleblock h1{
+    font-family:'Archivo Black', sans-serif;
+    font-size:24px;
+    margin:0;
+    letter-spacing:0.3px;
+    line-height:1.1;
+  }
+  .titleblock h1 span{ color:var(--amber); }
+  .titleblock .meta{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .rev-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--cyan);
+    border:1px solid var(--edge-soft);
+    padding:5px 10px;
+    border-radius:6px;
+    background:var(--panel-2);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:18px;
+  }
+  @media (max-width:720px){
+    .layout{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--panel-2);
+    border:1px solid var(--edge-soft);
+    border-radius:12px;
+    padding:14px;
+    align-self:start;
+  }
+  .sidebar .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin:0 0 10px 4px;
+  }
+  .list-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 10px;
+    border-radius:9px;
+    cursor:pointer;
+    margin-bottom:4px;
+    border:1px solid transparent;
+    transition:background .12s ease, border-color .12s ease;
+    position:relative;
+  }
+  .list-item:hover{ background:rgba(255,255,255,0.03); }
+  .list-item.active{
+    background:var(--panel);
+    border-color:var(--edge);
+  }
+  .list-item .swatch{
+    width:9px; height:9px; border-radius:3px; flex:0 0 auto;
+  }
+  .list-item .name{
+    flex:1;
+    font-size:13.5px;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .list-item .count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .list-item .del-list{
+    display:none;
+    background:none;
+    border:none;
+    color:var(--red);
+    cursor:pointer;
+    font-size:14px;
+    padding:0 2px;
+  }
+  .list-item:hover .del-list{ display:inline-block; }
+  .list-item:hover .count{ display:none; }
+
+  .new-list-row{
+    display:flex;
+    gap:6px;
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed var(--edge-soft);
+  }
+  .new-list-row input{
+    flex:1;
+    background:var(--panel);
+    border:1px solid var(--edge-soft);
+    border-radius:7px;
+    padding:8px 9px;
+    color:var(--ink);
+    font-size:12.5px;
+    outline:none;
+    min-width:0;
+  }
+  .new-list-row input:focus{ border-color:var(--cyan); }
+  .new-list-row button{
+    background:var(--edge-soft);
+    color:var(--cyan);
+    border:none;
+    border-radius:7px;
+    width:32px;
+    font-size:16px;
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .new-list-row button:hover{ background:var(--edge); }
+
+  /* ---------- Main panel ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--edge);
+    border-radius:14px;
+    padding:22px;
+    min-height:400px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .panel-head h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:19px;
+    font-weight:600;
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .panel-head h2 .swatch{ width:10px; height:10px; border-radius:3px; }
+
+  .filters{
+    display:flex;
+    gap:6px;
+    background:var(--panel-2);
+    border:1px solid var(--edge-soft);
+    border-radius:100px;
+    padding:3px;
+  }
+  .filters button{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    padding:6px 12px;
+    border-radius:100px;
+    cursor:pointer;
+  }
+  .filters button.active{
+    background:var(--edge-soft);
+    color:var(--cyan);
+  }
+
+  /* ---------- Add task form ---------- */
+  .add-form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:20px;
+    padding:14px;
+    background:var(--panel-2);
+    border:1px solid var(--edge-soft);
+    border-radius:10px;
+  }
+  .add-form input[type="text"]{
+    flex:1 1 220px;
+    background:var(--panel);
+    border:1px solid var(--edge-soft);
+    border-radius:8px;
+    padding:10px 12px;
+    color:var(--ink);
+    font-size:14px;
+    outline:none;
+    min-width:160px;
+  }
+  .add-form input[type="date"], .add-form input[type="time"]{
+    background:var(--panel);
+    border:1px solid var(--edge-soft);
+    border-radius:8px;
+    padding:9px 10px;
+    color:var(--ink);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    outline:none;
+    color-scheme: dark;
+  }
+  .add-form input:focus{ border-color:var(--amber); }
+  .add-form button{
+    background:var(--amber);
+    color:#2A1B04;
+    border:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .add-form button:hover{ filter:brightness(1.06); }
+
+  /* ---------- Task list ---------- */
+  .tasks{ display:flex; flex-direction:column; gap:8px; }
+
+  .task{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--panel-2);
+    border:1px solid var(--edge-soft);
+    border-radius:10px;
+    padding:12px 12px;
+    transition:border-color .12s ease;
+  }
+  .task:hover{ border-color:var(--edge); }
+  .task.done{ opacity:0.55; }
+
+  .stamp{
+    flex:0 0 auto;
+    width:26px; height:26px;
+    border:2px solid var(--muted);
+    border-radius:6px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:transparent;
+    position:relative;
+  }
+  .stamp svg{ opacity:0; transform:scale(0.6) rotate(-15deg); transition:opacity .15s ease, transform .15s ease; }
+  .task.done .stamp{ border-color:var(--green); background:rgba(111,207,151,0.12); }
+  .task.done .stamp svg{ opacity:1; transform:scale(1) rotate(0deg); }
+
+  .task-body{ flex:1; min-width:0; }
+  .task-title{
+    font-size:14.5px;
+    font-weight:500;
+    cursor:text;
+    word-break:break-word;
+  }
+  .task.done .task-title{ text-decoration:line-through; color:var(--muted); }
+  .task-title-input{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--amber);
+    border-radius:6px;
+    padding:6px 8px;
+    color:var(--ink);
+    font-size:14.5px;
+    outline:none;
+    font-family:'Inter', sans-serif;
+  }
+
+  .task-meta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:5px;
+    flex-wrap:wrap;
+  }
+  .due-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:100px;
+    border:1px solid var(--edge-soft);
+    color:var(--muted);
+  }
+  .due-badge.today{ color:var(--amber); border-color:rgba(242,166,90,0.4); }
+  .due-badge.overdue{ color:var(--red); border-color:rgba(235,106,99,0.4); }
+  .due-badge.upcoming{ color:var(--cyan); border-color:rgba(111,207,224,0.35); }
+
+  .date-time-edit{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
+  .date-time-edit input{
+    background:var(--panel);
+    border:1px solid var(--edge-soft);
+    border-radius:6px;
+    padding:6px 8px;
+    color:var(--ink);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    outline:none;
+    color-scheme: dark;
+  }
+  .date-time-edit input:focus{ border-color:var(--cyan); }
+
+  .task-actions{
+    flex:0 0 auto;
+    display:flex;
+    gap:4px;
+  }
+  .icon-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:var(--muted);
+    width:28px; height:28px;
+    border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    transition:background .12s ease, color .12s ease;
+  }
+  .icon-btn:hover{ background:var(--edge-soft); color:var(--ink); }
+  .icon-btn.danger:hover{ color:var(--red); }
+  .icon-btn.confirm{ color:var(--green); }
+
+  .empty-state{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--muted);
+  }
+  .empty-state .glyph{
+    font-size:34px;
+    margin-bottom:10px;
+    opacity:0.6;
+  }
+  .empty-state p{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    margin:4px 0 0;
+  }
+
+  .footnote{
+    margin-top:18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+
+<script>
+/* ---------------- state (in-memory only, resets on reload) ---------------- */
+const SWATCHES = ['#F2A65A', '#6FCFE0', '#A78BFA', '#6FCF97', '#EB6A63', '#EAD16A'];
+let swatchCursor = 0;
+function nextSwatch(){ const c = SWATCHES[swatchCursor % SWATCHES.length]; swatchCursor++; return c; }
+
+let uid = 100;
+const makeId = () => (uid++).toString(36);
+
+let lists = [
+  {
+    id: 'l1', name: 'Getting Started', color: SWATCHES[0],
+    tasks: [
+      { id: makeId(), title: 'Tap the stamp to mark a task complete', done: false, date: '', time: '' },
+      { id: makeId(), title: 'Click a task title to edit it', done: false, date: '', time: '' },
+      { id: makeId(), title: 'Welcome to your SkillCraft blueprint', done: true, date: '', time: '' },
+    ]
+  },
+  { id: 'l2', name: 'Work', color: SWATCHES[1], tasks: [] },
+  { id: 'l3', name: 'Personal', color: SWATCHES[2], tasks: [] },
+];
+swatchCursor = 3;
+
+let activeListId = 'l1';
+let activeFilter = 'all'; // all | active | done
+let editingTaskId = null;
+
+const app = document.getElementById('app');
+
+/* ---------------- helpers ---------------- */
+function getActiveList(){ return lists.find(l => l.id === activeListId); }
+
+function fmtDateBadge(dateStr, timeStr){
+  if(!dateStr) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(dateStr + 'T' + (timeStr || '00:00'));
+  const dOnly = new Date(dateStr); dOnly.setHours(0,0,0,0);
+  const diffDays = Math.round((dOnly - today) / 86400000);
+
+  const opts = { month: 'short', day: 'numeric' };
+  let label = d.toLocaleDateString(undefined, opts);
+  if(timeStr) label += ' · ' + d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+
+  let cls = 'upcoming';
+  if(diffDays < 0) { cls = 'overdue'; label = '⚠ ' + label; }
+  else if(diffDays === 0) { cls = 'today'; label = 'Today · ' + label.split(' · ')[1] ? label : 'Today'; label = timeStr ? ('Today · ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})) : 'Today'; }
+
+  return { label, cls };
+}
+
+/* ---------------- rendering ---------------- */
+function render(){
+  const list = getActiveList();
+  app.innerHTML = `
+    <div class="titleblock">
+      <div>
+        <h1>SKILL<span>CRAFT</span> // TASK BLUEPRINT</h1>
+        <div class="meta">Personal Task Planning Sheet</div>
+      </div>
+      <div class="rev-tag">SESSION-ONLY · NOT SAVED ON REFRESH</div>
+    </div>
+    <div class="layout">
+      ${renderSidebar()}
+      ${renderMainPanel(list)}
+    </div>
+    <div class="footnote">Add tasks, set a due date &amp; time, and organize them into separate lists.</div>
+  `;
+  attachSidebarHandlers();
+  attachMainHandlers(list);
+}
+
+function renderSidebar(){
+  const items = lists.map(l => `
+    <div class="list-item ${l.id === activeListId ? 'active' : ''}" data-id="${l.id}">
+      <span class="swatch" style="background:${l.color}"></span>
+      <span class="name">${escapeHtml(l.name)}</span>
+      <span class="count">${l.tasks.length}</span>
+      <button class="del-list" data-del="${l.id}" title="Delete list">✕</button>
+    </div>
+  `).join('');
+
+  return `
+    <div class="sidebar">
+      <div class="label">Lists</div>
+      ${items}
+      <div class="new-list-row">
+        <input type="text" id="newListInput" placeholder="New list name" maxlength="30">
+        <button id="newListBtn">+</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderMainPanel(list){
+  if(!list){
+    return `<div class="panel"><div class="empty-state"><div class="glyph">📋</div><p>Select or create a list to begin.</p></div></div>`;
+  }
+
+  const filtered = list.tasks.filter(t => {
+    if(activeFilter === 'active') return !t.done;
+    if(activeFilter === 'done') return t.done;
+    return true;
+  });
+
+  let taskRows;
+  if(filtered.length === 0){
+    taskRows = `
+      <div class="empty-state">
+        <div class="glyph">🗒️</div>
+        <p>${list.tasks.length === 0 ? 'No tasks yet — add one above.' : 'Nothing here for this filter.'}</p>
+      </div>`;
+  } else {
+    taskRows = filtered.map(t => renderTask(t)).join('');
+  }
+
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="swatch" style="background:${list.color}"></span>${escapeHtml(list.name)}</h2>
+        <div class="filters">
+          <button data-filter="all" class="${activeFilter==='all'?'active':''}">All</button>
+          <button data-filter="active" class="${activeFilter==='active'?'active':''}">Active</button>
+          <button data-filter="done" class="${activeFilter==='done'?'active':''}">Done</button>
+        </div>
+      </div>
+      <div class="add-form" id="addForm">
+        <input type="text" id="taskTitleInput" placeholder="Add a task to ${escapeHtml(list.name)}..." maxlength="140">
+        <input type="date" id="taskDateInput">
+        <input type="time" id="taskTimeInput">
+        <button id="addTaskBtn">Add Task</button>
+      </div>
+      <div class="tasks">${taskRows}</div>
+    </div>
+  `;
+}
+
+function renderTask(t){
+  const isEditing = editingTaskId === t.id;
+  const badge = fmtDateBadge(t.date, t.time);
+
+  const titleBlock = isEditing
+    ? `<input type="text" class="task-title-input" id="editTitleInput" value="${escapeAttr(t.title)}" maxlength="140">
+       <div class="date-time-edit">
+         <input type="date" id="editDateInput" value="${t.date || ''}">
+         <input type="time" id="editTimeInput" value="${t.time || ''}">
+       </div>`
+    : `<div class="task-title" data-edit="${t.id}">${escapeHtml(t.title)}</div>
+       ${badge ? `<div class="task-meta"><span class="due-badge ${badge.cls}">${badge.label}</span></div>` : ''}`;
+
+  const actions = isEditing
+    ? `<button class="icon-btn confirm" data-save="${t.id}" title="Save">✓</button>
+       <button class="icon-btn danger" data-cancel="${t.id}" title="Cancel">✕</button>`
+    : `<button class="icon-btn" data-edit-btn="${t.id}" title="Edit">✎</button>
+       <button class="icon-btn danger" data-delete="${t.id}" title="Delete">🗑</button>`;
+
+  return `
+    <div class="task ${t.done ? 'done' : ''}">
+      <button class="stamp" data-toggle="${t.id}" title="Mark complete">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12.5L9.5 18L20 6" stroke="#6FCF97" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="task-body">${titleBlock}</div>
+      <div class="task-actions">${actions}</div>
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+/* ---------------- handlers ---------------- */
+function attachSidebarHandlers(){
+  document.querySelectorAll('.list-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if(e.target.closest('.del-list')) return;
+      activeListId = el.dataset.id;
+      activeFilter = 'all';
+      editingTaskId = null;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      if(lists.length <= 1) return;
+      lists = lists.filter(l => l.id !== id);
+      if(activeListId === id) activeListId = lists[0].id;
+      render();
+    });
+  });
+
+  const newListBtn = document.getElementById('newListBtn');
+  const newListInput = document.getElementById('newListInput');
+  const createList = () => {
+    const name = newListInput.value.trim();
+    if(!name) return;
+    const newList = { id: makeId(), name, color: nextSwatch(), tasks: [] };
+    lists.push(newList);
+    activeListId = newList.id;
+    activeFilter = 'all';
+    render();
+  };
+  newListBtn.addEventListener('click', createList);
+  newListInput.addEventListener('keydown', e => { if(e.key === 'Enter') createList(); });
+}
+
+function attachMainHandlers(list){
+  if(!list) return;
+
+  document.querySelectorAll('.filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  const addBtn = document.getElementById('addTaskBtn');
+  const titleInput = document.getElementById('taskTitleInput');
+  const dateInput = document.getElementById('taskDateInput');
+  const timeInput = document.getElementById('taskTimeInput');
+
+  const addTask = () => {
+    const title = titleInput.value.trim();
+    if(!title) { titleInput.focus(); return; }
+    list.tasks.push({
+      id: makeId(),
+      title,
+      done: false,
+      date: dateInput.value || '',
+      time: timeInput.value || ''
+    });
+    render();
+  };
+  addBtn.addEventListener('click', addTask);
+  titleInput.addEventListener('keydown', e => { if(e.key === 'Enter') addTask(); });
+
+  document.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = list.tasks.find(x => x.id === btn.dataset.toggle);
+      if(t) t.done = !t.done;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      list.tasks = list.tasks.filter(x => x.id !== btn.dataset.delete);
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-edit-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editingTaskId = btn.dataset.editBtn;
+      render();
+      const inp = document.getElementById('editTitleInput');
+      if(inp){ inp.focus(); inp.select(); }
+    });
+  });
+
+  document.querySelectorAll('[data-edit]').forEach(el => {
+    el.addEventListener('click', () => {
+      editingTaskId = el.dataset.edit;
+      render();
+      const inp = document.getElementById('editTitleInput');
+      if(inp){ inp.focus(); inp.select(); }
+    });
+  });
+
+  document.querySelectorAll('[data-save]').forEach(btn => {
+    btn.addEventListener('click', () => saveEdit(list, btn.dataset.save));
+  });
+
+  document.querySelectorAll('[data-cancel]').forEach(btn => {
+    btn.addEventListener('click', () => { editingTaskId = null; render(); });
+  });
+
+  const editInp = document.getElementById('editTitleInput');
+  if(editInp){
+    editInp.addEventListener('keydown', e => {
+      if(e.key === 'Enter') saveEdit(list, editingTaskId);
+      if(e.key === 'Escape'){ editingTaskId = null; render(); }
+    });
+  }
+}
+
+function saveEdit(list, id){
+  const t = list.tasks.find(x => x.id === id);
+  const titleInp = document.getElementById('editTitleInput');
+  const dateInp = document.getElementById('editDateInput');
+  const timeInp = document.getElementById('editTimeInput');
+  if(t && titleInp){
+    const newTitle = titleInp.value.trim();
+    if(newTitle) t.title = newTitle;
+    t.date = dateInp.value || '';
+    t.time = timeInp.value || '';
+  }
+  editingTaskId = null;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
